@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <path d="M0,0 L8,3.5 L0,7 z" fill="#334155"/>
+    </marker>
+    <style>
+      .box { fill:#ffffff; stroke:#0f172a; stroke-width:1.2; rx:4; }
+      .box.tight { fill:#f8fafc; }
+      .lbl { fill:#0f172a; font-weight:600; text-anchor:middle; }
+      .sub { fill:#475569; font-size:10.5; text-anchor:middle; pointer-events:none; }
+      .mono { fill:#0f172a; font-size:10; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-anchor:middle; }
+      .edge { fill:none; stroke:#334155; stroke-width:1.4; marker-end:url(#arr); }
+      .edge.dim { stroke:#94a3b8; stroke-dasharray:4,2; }
+      .label { fill:#334155; font-size:9.5; text-anchor:middle; }
+    </style>
+  </defs>
+
+  <!-- Entropy sources -->
+  <rect x="20" y="40" w="210" h="160" class="box tight"/>
+  <text x="125" y="66" class="lbl">Entropy sources (browser)</text>
+  <text x="125" y="90" class="sub">bitaddress.org v1.2 · Firefox 66 / SpiderMonkey</text>
+  <rect x="40" y="110" w="170" h="44" class="box"/>
+  <text x="125" y="130" class="lbl">Math.random() · 48-bit LCG</text>
+  <text x="125" y="144" class="mono">state = state * 0x5DEECE66D + 0xB mod 2^48</text>
+  <rect x="40" y="166" w="170" h="28" class="box"/>
+  <text x="125" y="184" class="mono">128 calls · 2 bytes each → 256 B</text>
+  <rect x="40" y="206" w="170" h="44" class="box"/>
+  <text x="125" y="226" class="lbl">Crypto.util.randomBytes(12)</text>
+  <text x="125" y="240" class="mono">12 calls; byte [11] → seedLimit</text>
+
+  <!-- Pool -->
+  <rect x="270" y="40" w="220" h="240" class="box"/>
+  <text x="380" y="66" class="lbl">Entropy pool — pool[256]</text>
+  <text x="380" y="84" class="sub">SecureRandom closure executes on load</text>
+  <rect x="290" y="100" w="180" h="24" class="box tight"/>
+  <text x="380" y="116" class="mono">pre-XOR base from logged Math.random outputs</text>
+  <rect x="290" y="136" w="180" h="24" class="box tight"/>
+  <text x="380" y="152" class="mono">128 + 12 = 140 calls before mixing</text>
+  <rect x="290" y="172" w="180" h="96" class="box"/>
+  <text x="380" y="190" class="lbl">XOR fields mixed by forceGenerate</text>
+  <text x="320" y="208" class="mono" style="text-anchor:start">0–3   T_init  seedTime() at init</text>
+  <text x="320" y="222" class="mono" style="text-anchor:start">4–7   screenX  window.screenX</text>
+  <text x="320" y="236" class="mono" style="text-anchor:start">8–11  screenY  window.screenY</text>
+  <text x="320" y="250" class="mono" style="text-anchor:start">12–15 T_fg   seedTime() in forceGenerate</text>
+  <text x="320" y="264" class="mono" style="text-anchor:start">16–19 T_seed seedTime() in seed()</text>
+  <text x="320" y="278" class="mono" style="text-anchor:start">20–23 T_gen  seedTime() in getByte()</text>
+  <rect x="290" y="290" w="180" h="24" class="box tight"/>
+  <text x="380" y="306" class="mono">bytes 24–255: no further mixing</text>
+
+  <!-- ARC4 -->
+  <rect x="530" y="40" w="190" h="130" class="box"/>
+  <text x="625" y="66" class="lbl">ARC4 keying</text>
+  <rect x="550" y="84" w="150" h="24" class="box tight"/>
+  <text x="625" y="100" class="mono">sr.init(sr.pool) — KSA</text>
+  <rect x="550" y="118" w="150" h="24" class="box tight"/>
+  <text x="625" y="134" class="mono">PRGA, 33 output bytes</text>
+  <rect x="550" y="152" w="150" h="24" class="box tight"/>
+  <text x="625" y="168" class="mono">byte 0 discarded</text>
+
+  <!-- Key -->
+  <rect x="530" y="200" w="190" h="100" class="box"/>
+  <text x="625" y="226" class="lbl">Private key</text>
+  <text x="625" y="244" class="mono">key = bytes[1:33] big-endian</text>
+  <text x="625" y="258" class="mono">key = (raw mod (N-1)) + 1</text>
+  <text x="625" y="272" class="sub">N = secp256k1 group order</text>
+
+  <!-- Output -->
+  <rect x="760" y="200" w="120" h="60" class="box tight"/>
+  <text x="820" y="222" class="lbl">WIF → address</text>
+
+  <!-- Edges -->
+  <path class="edge" d="M130,200 H270 V80 H380"/>
+  <path class="edge" d="M380,160 H420 V200 H530"/>
+  <path class="edge" d="M530,105 H570 V220 H625"/>
+  <path class="edge" d="M625,280 H690 V230 H760"/>
+  <path class="edge dim" d="M250,140 H270 V120 H380"/>
+
+  <text x="200" y="212" class="label">128 + 12 calls</text>
+  <text x="400" y="178" class="label">six XOR fields</text>
+  <text x="590" y="148" class="label">pool keys ARC4</text>
+  <text x="700" y="248" class="label">secp256k1 scalar</text>
+</svg>
