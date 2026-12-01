@@ -1,4 +1,5 @@
 # bitaddress.org v1.2 - Independent Entropy Reproduction
+This repository is a defensive research artifact. It contains no address-search tooling and no target lists.
 
 End-to-end reproduction of the Randstorm-class entropy failure in
 bitaddress.org v1.2 (commit `132f70cd`) under Firefox 6, verified against
